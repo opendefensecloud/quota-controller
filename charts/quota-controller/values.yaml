@@ -16,7 +16,7 @@ controller:
   # quota-controller; must stay in sync with .github/workflows/docker.yaml).
   image:
     repository: ghcr.io/opendefensecloud/quota-controller
-    tag: ""
+    tag: "@sha256:35a79e2d01da056ba5bc619e8a53727248ff16a25500b58f08e3fb45cfdc51ae"
     pullPolicy: IfNotPresent
 
   # Secret containing a kubeconfig for connecting to the kcp quota-ctrl workspace.
@@ -69,7 +69,7 @@ webhook:
   # quota-webhook; must stay in sync with .github/workflows/docker.yaml).
   image:
     repository: ghcr.io/opendefensecloud/quota-webhook
-    tag: ""
+    tag: "@sha256:4468d3bd49b9f593123ebdff19d6422a710de9d4cf35903196eb3e576eb8e1a3"
     pullPolicy: IfNotPresent
 
   # Port the TLS admission server listens on (inside the container).
