@@ -909,6 +909,13 @@ func setupKCPWorkspaces() {
 	// Apply quota-ctrl APIResourceSchemas and APIExport.
 	kcpctl(wsQuotaCtrl, "apply", "-k", filepath.Join(rootDir, "config/kcp"))
 
+	// QuotaUsage is the internal ledger the controller and webhook keep in the
+	// quota-ctrl workspace. It is served there as a plain CRD, not through the
+	// quota-provider APIExport.
+	kcpctl(wsQuotaCtrl, "apply", "-f", filepath.Join(rootDir, "config/crds/quota.opendefense.cloud_quotausages.yaml"))
+	kcpctl(wsQuotaCtrl, "wait", "--for=condition=Established", "--timeout=60s",
+		"crd/quotausages.quota.opendefense.cloud")
+
 	// Apply S3 provider resources.
 	kcpctl(wsS3Provider, "apply", "-f", filepath.Join(fixturesDir, "apiresourceschema-buckets.s3.example.com.yaml"))
 	kcpctl(wsS3Provider, "apply", "-f", filepath.Join(fixturesDir, "apiexport-s3.example.com.yaml"))
