@@ -37,6 +37,28 @@
       "groupName": "controller-runtime"
     },
     {
+      "matchPackageNames": [
+        "github.com/onsi/ginkgo/v2",
+        "github.com/onsi/ginkgo/v2/ginkgo"
+      ],
+      "groupName": "ginkgo"
+    },
+    {
+      "matchPackageNames": [
+        "google/osv-scanner-action",
+        "github.com/google/osv-scanner/v2/cmd/osv-scanner"
+      ],
+      "groupName": "osv-scanner"
+    },
+    {
+      "description": "The kcp SDK and the kcp server the e2e suite runs against move together.",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "kcp-dev/kcp"
+      ],
+      "groupName": "kcp"
+    },
+    {
       "description": "Hold the k8s stack at what multicluster-runtime and the kcp multicluster-provider support (k8s 0.36 / controller-runtime 0.24); raise together with dependency-controller",
       "matchDatasources": ["go"],
       "matchPackageNames": [
@@ -101,6 +123,20 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "opendefensecloud/dev-kit",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "kcp server version used by make test-e2e",
+      "managerFilePatterns": [
+        "Makefile"
+      ],
+      "matchStrings": [
+        "KCP_VERSION \\?= (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kcp-dev/kcp",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {
