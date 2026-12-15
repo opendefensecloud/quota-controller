@@ -1,5 +1,5 @@
 # Include ODC common make targets
-DEV_KIT_VERSION := v3.2.1
+DEV_KIT_VERSION := v5.1.0
 -include common.mk
 common.mk:
 	curl --fail -sSL https://raw.githubusercontent.com/opendefensecloud/dev-kit/$(DEV_KIT_VERSION)/common.mk -o common.mk.download && \
@@ -7,6 +7,14 @@ common.mk:
 
 DOCKER ?= docker
 ENVTEST_K8S_VERSION ?= 1.36.2
+
+# kcp version the project supports; moves together with the kcp sdk in go.mod.
+KCP_VERSION ?= 0.33.8
+# kcp server version the e2e suite pins on the kcp-operator RootShard and
+# FrontProxy. Defaults to KCP_VERSION so e2e tests the version we support rather
+# than whatever kcp-operator happens to default to. Set empty to use that default.
+E2E_KCP_VERSION ?= $(KCP_VERSION)
+export E2E_KCP_VERSION
 
 IMG_REGISTRY ?= ghcr.io/opendefensecloud
 IMG_TAG ?= latest

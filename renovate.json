@@ -23,6 +23,13 @@
       "groupSlug": "go-version"
     },
     {
+      "description": "The dev shell takes Go from go-overlay, so goVersion in flake.nix only resolves once go-overlay is relocked to a revision that ships that version. Renovate only updates flake inputs pinned to a rev, hence the rev pin in flake.nix.",
+      "matchManagers": ["nix"],
+      "matchDepNames": ["go-overlay"],
+      "groupName": "golang version sync",
+      "groupSlug": "go-version"
+    },
+    {
       "matchPackageNames": [
         "golangci/golangci-lint",
         "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
@@ -37,35 +44,57 @@
       "groupName": "controller-runtime"
     },
     {
-      "description": "Hold the k8s stack at what multicluster-runtime and the kcp multicluster-provider support (k8s 0.36 / controller-runtime 0.24); raise together with dependency-controller",
-      "matchDatasources": ["go"],
       "matchPackageNames": [
-        "k8s.io/api",
-        "k8s.io/apiextensions-apiserver",
-        "k8s.io/apimachinery",
-        "k8s.io/client-go"
+        "github.com/onsi/ginkgo/v2",
+        "github.com/onsi/ginkgo/v2/ginkgo"
       ],
-      "allowedVersions": "<0.37.0"
+      "groupName": "ginkgo"
     },
     {
-      "description": "controller-runtime and multicluster-runtime 0.25 require k8s 0.37; see the k8s cap above",
-      "matchDatasources": ["go"],
       "matchPackageNames": [
+        "google/osv-scanner-action",
+        "github.com/google/osv-scanner/v2/cmd/osv-scanner"
+      ],
+      "groupName": "osv-scanner"
+    },
+    {
+      "description": "The kcp SDK and the kcp server the e2e suite runs against move together.",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "kcp-dev/kcp"
+      ],
+      "groupName": "kcp"
+    },
+    {
+      "description": "Patches on the supported kcp / Kubernetes line get their own PR. Otherwise a held minor update (e.g. kcp 0.34 with k8s 1.37) hides them.",
+      "matchPackageNames": [
+        "github.com/kcp-dev/sdk",
+        "kcp-dev/kcp",
+        "github.com/kcp-dev/multicluster-provider",
+        "k8s.io/**",
         "sigs.k8s.io/controller-runtime",
         "sigs.k8s.io/multicluster-runtime"
       ],
-      "allowedVersions": "<0.25.0"
+      "separateMinorPatch": true
     },
     {
-      "description": "controller-gen 0.22 targets k8s 0.37; see the k8s cap above",
-      "matchPackageNames": ["sigs.k8s.io/controller-tools/cmd/controller-gen"],
-      "allowedVersions": "<0.22.0"
+      "matchManagers": ["helm-values"],
+      "matchPackageNames": [
+        "ghcr.io/opendefensecloud/quota-controller",
+        "ghcr.io/opendefensecloud/quota-webhook"
+      ],
+      "enabled": false
     },
     {
-      "description": "setup-envtest branch must match the controller-runtime minor; see the controller-runtime cap above",
-      "matchDatasources": ["git-refs"],
-      "matchPackageNames": ["https://github.com/kubernetes-sigs/controller-runtime"],
-      "allowedVersions": "/^release-0\\.(1[0-9]|2[0-4])$/"
+      "description": "Renovate only gets release timestamps for Docker Hub tags, not for digests or other registries. Without one, the default timestamp-required behaviour holds those updates (e.g. the distroless and golang digests) at minimumReleaseAge forever.",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Docker Hub timestamps come from tag_last_pushed, which resets on every rebuild of the official golang image, so the image never reaches minimumReleaseAge. The Go version itself stays gated through go.mod and flake.nix (golang-version datasource).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["golang"],
+      "minimumReleaseAge": "0"
     },
     {
       "description": "git-refs release branches carry no releaseTimestamp, so the repo-wide minimumReleaseAge would hold them pending forever",
@@ -101,6 +130,20 @@
       ],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "opendefensecloud/dev-kit",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "kcp server version used by make test-e2e",
+      "managerFilePatterns": [
+        "Makefile"
+      ],
+      "matchStrings": [
+        "KCP_VERSION \\?= (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "kcp-dev/kcp",
+      "extractVersionTemplate": "^v(?<version>.+)$",
       "versioningTemplate": "semver"
     },
     {

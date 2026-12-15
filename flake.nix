@@ -6,7 +6,7 @@
     flake-utils.url = "github:numtide/flake-utils";
 
     go-overlay = {
-      url = "github:purpleclay/go-overlay";
+      url = "github:purpleclay/go-overlay/40ab04c7f146846f3ed9328f8114c6f2a1c69862";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-utils.follows = "flake-utils";
     };
@@ -27,7 +27,7 @@
       {
         devShells.default = dev-kit.lib.mkShell {
           inherit system;
-          goVersion = "1.27.4";
+          goVersion = "1.27.5";
           # dev-kit already provides kind, kubectl, helm, jq, gnumake, yq. Add the
           # Go/Kubernetes toolchain this repo needs: language server, linter, the
           # Task runner, controller-gen, and setup-envtest (integration tests).
