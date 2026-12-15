@@ -1,20 +1,25 @@
 # Values for e2e / integration testing — both components deployed in kind,
 # connecting to kcp via the front-proxy.
-image:
-  repository: quota-controller
-  tag: integration-test
-  pullPolicy: Never
-
 # kcpBaseHost is set dynamically via --set in the e2e test to match
 # the actual front-proxy URL from kcp-operator.
 
 controller:
+  # The suite builds one combined image (Dockerfile default target) and loads it
+  # into kind; each Deployment selects its binary via command.
+  image:
+    repository: quota-controller
+    tag: integration-test
+    pullPolicy: Never
   kubeconfig:
     secretName: kcp-controller-kubeconfig
     key: kubeconfig
   leaderElect: false
 
 webhook:
+  image:
+    repository: quota-controller
+    tag: integration-test
+    pullPolicy: Never
   kubeconfig:
     secretName: kcp-webhook-kubeconfig
     key: kubeconfig

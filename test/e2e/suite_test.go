@@ -907,11 +907,21 @@ func setupKCPWorkspaces() {
 	}
 
 	// Apply quota-ctrl APIResourceSchemas and APIExport.
-	kcpctl(wsQuotaCtrl, "apply", "-f", filepath.Join(rootDir, "config/kcp"))
+	kcpctl(wsQuotaCtrl, "apply", "-k", filepath.Join(rootDir, "config/kcp"))
+
+	// QuotaUsage is the internal ledger the controller and webhook keep in the
+	// quota-ctrl workspace. It is served there as a plain CRD, not through the
+	// quota-provider APIExport.
+	kcpctl(wsQuotaCtrl, "apply", "-f", filepath.Join(rootDir, "config/crds/quota.opendefense.cloud_quotausages.yaml"))
+	kcpctl(wsQuotaCtrl, "wait", "--for=condition=Established", "--timeout=60s",
+		"crd/quotausages.quota.opendefense.cloud")
 
 	// Apply S3 provider resources.
 	kcpctl(wsS3Provider, "apply", "-f", filepath.Join(fixturesDir, "apiresourceschema-buckets.s3.example.com.yaml"))
 	kcpctl(wsS3Provider, "apply", "-f", filepath.Join(fixturesDir, "apiexport-s3.example.com.yaml"))
+
+	// As the provider, let the controller read the governed service APIExport.
+	applyProviderRBAC(wsS3Provider, "s3.example.com")
 
 	// Provider binds to quota-ctrl to accept the VWC permission claim.
 	applyFixtureToWS(wsS3Provider, filepath.Join(fixturesDir, "apibinding-quota-provider.yaml"), map[string]string{
@@ -952,6 +962,31 @@ func setupKCPWorkspaces() {
 			return nil
 		})
 	}
+}
+
+// applyProviderRBAC renders the chart's per-provider RBAC (providerRBAC) with the
+// release name, namespace and values deployCharts installs with, and applies it
+// in the provider workspace, as a provider does (see templates/provider-rbac.yaml).
+func applyProviderRBAC(wsPath, serviceAPIExportName string) {
+	GinkgoHelper()
+	cmd := exec.CommandContext(context.Background(), helmBin, //nolint:gosec
+		"template", "quota-controller", filepath.Join(rootDir, "charts/quota-controller"),
+		"--namespace", quotaNamespace,
+		"--values", filepath.Join(fixturesDir, "integration-values.yaml"),
+		"--set", "providerRBAC.enabled=true",
+		"--set", "providerRBAC.serviceAPIExportName="+serviceAPIExportName,
+		"--show-only", "templates/provider-rbac.yaml",
+	)
+
+	var stdout, stderr bytes.Buffer
+
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	Expect(cmd.Run()).To(Succeed(), stderr.String())
+
+	file := filepath.Join(GinkgoT().TempDir(), "provider-rbac-"+serviceAPIExportName+".yaml")
+	Expect(os.WriteFile(file, stdout.Bytes(), 0o600)).To(Succeed())
+	applyFixtureToWS(wsPath, file, nil)
 }
 
 // createWorkspace creates a kcp workspace under root.

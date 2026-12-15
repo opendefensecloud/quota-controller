@@ -243,7 +243,9 @@ var _ = Describe("Quota Controller E2E", Ordered, func() {
 		_, _ = kcpctlNoFail(wsConsumer2, "delete", "buckets", "--all", "-n", "default")
 
 		waitFor(time.Minute, "consumer2 buckets cleared", func() error {
-			out, err := kcpctlNoFail(wsConsumer2, "get", "buckets", "-n", "default", "--no-headers")
+			// -o name prints nothing for an empty list; the default printer prints
+			// "No resources found", which kcpctlNoFail's combined output would count.
+			out, err := kcpctlNoFail(wsConsumer2, "get", "buckets", "-n", "default", "-o", "name")
 			if err != nil {
 				return err
 			}
@@ -251,6 +253,34 @@ var _ = Describe("Quota Controller E2E", Ordered, func() {
 			for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
 				if strings.TrimSpace(l) != "" {
 					return fmt.Errorf("buckets still present in consumer2: %s", out)
+				}
+			}
+
+			return nil
+		})
+
+		// Admission counts consumer2's QuotaUsage ledger, not the bucket list, and the
+		// accounting reconciler updates the ledger only after it sees the deletions.
+		// Start the burst once nothing is confirmed or reserved, so it gets all
+		// genLimit slots.
+		By("waiting for consumer2's QuotaUsage to drop to zero")
+
+		consumer2Cluster, err := kcpctlRootNoFail("get", "workspace", wsConsumer2, "-o", "jsonpath={.spec.cluster}")
+		Expect(err).NotTo(HaveOccurred(), consumer2Cluster)
+		consumer2Cluster = strings.TrimSpace(consumer2Cluster)
+		Expect(consumer2Cluster).NotTo(BeEmpty())
+
+		waitFor(3*time.Minute, "consumer2 QuotaUsage cleared", func() error {
+			out, err := kcpctlNoFail(wsQuotaCtrl, "get", "quotausages", "-o", fmt.Sprintf(
+				`jsonpath={range .items[?(@.spec.consumer=="%s")]}{.status.confirmed} {.status.reservations[*].key}{"\n"}{end}`,
+				consumer2Cluster))
+			if err != nil {
+				return err
+			}
+
+			for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+				if f := strings.Fields(l); len(f) > 0 && (f[0] != "0" || len(f) > 1) {
+					return fmt.Errorf("consumer2 QuotaUsage not cleared (confirmed, reservations): %s", l)
 				}
 			}
 
