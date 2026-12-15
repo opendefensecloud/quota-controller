@@ -907,7 +907,7 @@ func setupKCPWorkspaces() {
 	}
 
 	// Apply quota-ctrl APIResourceSchemas and APIExport.
-	kcpctl(wsQuotaCtrl, "apply", "-f", filepath.Join(rootDir, "config/kcp"))
+	kcpctl(wsQuotaCtrl, "apply", "-k", filepath.Join(rootDir, "config/kcp"))
 
 	// Apply S3 provider resources.
 	kcpctl(wsS3Provider, "apply", "-f", filepath.Join(fixturesDir, "apiresourceschema-buckets.s3.example.com.yaml"))
