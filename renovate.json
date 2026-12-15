@@ -71,6 +71,17 @@
       "separateMinorPatch": true
     },
     {
+      "description": "Renovate only gets release timestamps for Docker Hub tags, not for digests or other registries. Without one, the default timestamp-required behaviour holds those updates (e.g. the distroless and golang digests) at minimumReleaseAge forever.",
+      "matchDatasources": ["docker"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Docker Hub timestamps come from tag_last_pushed, which resets on every rebuild of the official golang image, so the image never reaches minimumReleaseAge. The Go version itself stays gated through go.mod and flake.nix (golang-version datasource).",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["golang"],
+      "minimumReleaseAge": "0"
+    },
+    {
       "description": "git-refs release branches carry no releaseTimestamp, so the repo-wide minimumReleaseAge would hold them pending forever",
       "matchDatasources": ["git-refs"],
       "minimumReleaseAge": "0"
