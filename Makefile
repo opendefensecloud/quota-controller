@@ -8,6 +8,14 @@ common.mk:
 DOCKER ?= docker
 ENVTEST_K8S_VERSION ?= 1.36.2
 
+# kcp version the project supports; moves together with the kcp sdk in go.mod.
+KCP_VERSION ?= 0.33.8
+# kcp server version the e2e suite pins on the kcp-operator RootShard and
+# FrontProxy. Defaults to KCP_VERSION so e2e tests the version we support rather
+# than whatever kcp-operator happens to default to. Set empty to use that default.
+E2E_KCP_VERSION ?= $(KCP_VERSION)
+export E2E_KCP_VERSION
+
 IMG_REGISTRY ?= ghcr.io/opendefensecloud
 IMG_TAG ?= latest
 CONTROLLER_IMG ?= $(IMG_REGISTRY)/quota-controller:$(IMG_TAG)
