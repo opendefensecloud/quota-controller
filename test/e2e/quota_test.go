@@ -259,6 +259,34 @@ var _ = Describe("Quota Controller E2E", Ordered, func() {
 			return nil
 		})
 
+		// Admission counts consumer2's QuotaUsage ledger, not the bucket list, and the
+		// accounting reconciler updates the ledger only after it sees the deletions.
+		// Start the burst once nothing is confirmed or reserved, so it gets all
+		// genLimit slots.
+		By("waiting for consumer2's QuotaUsage to drop to zero")
+
+		consumer2Cluster, err := kcpctlRootNoFail("get", "workspace", wsConsumer2, "-o", "jsonpath={.spec.cluster}")
+		Expect(err).NotTo(HaveOccurred(), consumer2Cluster)
+		consumer2Cluster = strings.TrimSpace(consumer2Cluster)
+		Expect(consumer2Cluster).NotTo(BeEmpty())
+
+		waitFor(3*time.Minute, "consumer2 QuotaUsage cleared", func() error {
+			out, err := kcpctlNoFail(wsQuotaCtrl, "get", "quotausages", "-o", fmt.Sprintf(
+				`jsonpath={range .items[?(@.spec.consumer=="%s")]}{.status.confirmed} {.status.reservations[*].key}{"\n"}{end}`,
+				consumer2Cluster))
+			if err != nil {
+				return err
+			}
+
+			for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+				if f := strings.Fields(l); len(f) > 0 && (f[0] != "0" || len(f) > 1) {
+					return fmt.Errorf("consumer2 QuotaUsage not cleared (confirmed, reservations): %s", l)
+				}
+			}
+
+			return nil
+		})
+
 		By("firing a burst of generateName Bucket creates")
 
 		var wg sync.WaitGroup
