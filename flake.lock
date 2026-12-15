@@ -166,6 +166,7 @@
       "original": {
         "owner": "purpleclay",
         "repo": "go-overlay",
+        "rev": "40ab04c7f146846f3ed9328f8114c6f2a1c69862",
         "type": "github"
       }
     },

@@ -23,6 +23,13 @@
       "groupSlug": "go-version"
     },
     {
+      "description": "The dev shell takes Go from go-overlay, so goVersion in flake.nix only resolves once go-overlay is relocked to a revision that ships that version. Renovate only updates flake inputs pinned to a rev, hence the rev pin in flake.nix.",
+      "matchManagers": ["nix"],
+      "matchDepNames": ["go-overlay"],
+      "groupName": "golang version sync",
+      "groupSlug": "go-version"
+    },
+    {
       "matchPackageNames": [
         "golangci/golangci-lint",
         "github.com/golangci/golangci-lint/v2/cmd/golangci-lint"
