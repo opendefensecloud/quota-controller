@@ -243,7 +243,9 @@ var _ = Describe("Quota Controller E2E", Ordered, func() {
 		_, _ = kcpctlNoFail(wsConsumer2, "delete", "buckets", "--all", "-n", "default")
 
 		waitFor(time.Minute, "consumer2 buckets cleared", func() error {
-			out, err := kcpctlNoFail(wsConsumer2, "get", "buckets", "-n", "default", "--no-headers")
+			// -o name prints nothing for an empty list; the default printer prints
+			// "No resources found", which kcpctlNoFail's combined output would count.
+			out, err := kcpctlNoFail(wsConsumer2, "get", "buckets", "-n", "default", "-o", "name")
 			if err != nil {
 				return err
 			}
